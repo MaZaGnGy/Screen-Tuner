@@ -48,7 +48,16 @@ public final class MainActivity extends Activity {
     }
     private void help(){
         new AlertDialog.Builder(this).setTitle("How to activate")
-                .setMessage("Enable LTPO-X (COS) in LSPosed for Android, Settings, SystemUI and AOD, then reboot. Disable overlapping display modules. AOD availability changes may require reopening its settings or restarting its scopes.")
+                .setMessage("Enable LTPO-X (COS) in LSPosed for Android, Settings, SystemUI and AOD, then reboot."
+                        + " The Settings scope is required for LTPO-X refresh-rate choices to appear in"
+                        + " system settings. Display adjustments selects High (165 Hz) and restores your"
+                        + " previous setting when disabled. A 165 Hz panel reading does not guarantee that"
+                        + " every app renders 165 frames per second: firmware app limits, adaptive idle,"
+                        + " thermal limits and app frame pacing can lower it. For app-specific rates, enable"
+                        + " per-app policies and choose Fixed 165 Hz in Supported apps. On some firmware,"
+                        + " testing Standard mode instead of High can avoid OEM per-app caps. Disable"
+                        + " overlapping display modules. AOD availability changes may require reopening its"
+                        + " settings or restarting its scopes.")
                 .setPositiveButton("Close",null).show();
     }
     private void openSupportedApps(){
