@@ -181,6 +181,7 @@ public final class MainActivity extends Activity {
             info(l,"LTPO-X applies the selected maximum regardless of the system refresh mode. Idle minimum: 1 Hz at 60 / 90 / 120 Hz; at 144 Hz, enable “144 → 120 while idle” to reach 1 Hz. At 165 Hz, the idle floor is firmware-dependent (about 33–55 Hz).");
             toggle(l,"disable_ltpo","Disable LTPO during interaction","Hold the selected rate; video, keyboard and thermal ceilings still apply","refresh");
             toggle(l,"app_policies","Enable per-app refresh policies","Choose fixed or variable per app in the native Supported apps page","refresh");
+            info(l,"Fixed per-app policies use the vendor rate request where available while that app is foreground. This may use more battery during active use; variable policies do not use the vendor pin.");
             action(l,"Supported apps","Per-app refresh controls in system settings",false,this::openSupportedApps);
             toggle(l,"lock_camera_120","Lock screen & camera at 120 Hz","Cap refresh at 120 Hz while locked or when a camera app is foreground; the camera viewfinder remains camera-controlled.","refresh");
             l=group("Battery Saver");

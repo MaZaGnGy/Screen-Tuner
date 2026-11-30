@@ -50,6 +50,7 @@ final class AdaptivePolicy {
     }
     static void systemModeChanged(){Handler h=worker;if(h!=null)h.post(AdaptivePolicy::recompute);}
     static void install(ClassLoader cl) {
+        VendorAppRatePolicy.install(cl);
         android.os.HandlerThread thread=new android.os.HandlerThread("LTPO-X-COSAdaptive");
         thread.start(); worker=new Handler(thread.getLooper()){
             @Override public void dispatchMessage(android.os.Message message){
@@ -285,6 +286,12 @@ final class AdaptivePolicy {
         String policy=pkg+":"+Config.effectiveRate()+":"+Config.fixed()+":"+Config.explicitProfile()+":"+BatteryDisplayPolicy.capEnabled()+":"+lockCameraActive;
         boolean held=holdFixedRate();if(held!=nativeFixedHeld){nativeFixedHeld=held;NativeIdlePolicy.refresh();NativeReservePolicy.refresh();}
         if(next==cap&&policy.equals(appliedAppPolicy))return;appliedAppPolicy=policy;cap=next;policyChanges++;
+        AppProfiles.Rule appProfile=Config.profile(pkg);
+        boolean vendorRateActive=appProfile!=null&&appProfile.fixed()
+            && Config.foregroundOwner(pkg)&&interactive&&!activeRequest()&&!lockCameraActive
+            && next==Config.effectiveRate();
+        int vendorRateId=vendorRateActive?Hook.rateId(Config.effectiveRate()):0;
+        VendorAppRatePolicy.update(vendorRateActive?pkg:"",vendorRateId);
         Hook.refreshVideoPolicy();
         reason=ime?"ime-ceiling60":VideoIdlePolicy.watching()?"watching-idle-ceiling60-native30":lockCameraActive?"lock-camera-ceiling120":interactive?"native-content-under"+Config.effectiveRate():"screen-off-native";
         Object d=director,lock=field(d,"mLock");if(lock==null)return;
@@ -333,7 +340,7 @@ final class AdaptivePolicy {
         +" focusHook="+focusHook+" sceneReads="+sceneReads+" scenePackage="+pkg+" sceneFull="+sceneFull+" config="+Config.debugStatus()+" cap="+cap+" ime="+ime+" rawIme="+rawIme+" imeShowDelayMs=300"+" imeSource="+imeSource+" policyChanges="+policyChanges+" voteReads="+voteReads
         +" profile="+Config.effectiveRate()+" baselinePriority="+baselinePriority+" specsDeoptimized="+specsDeoptimized
         +" resolvedPhysicalMax="+resolvedPhysicalMax+" resolvedRenderMax="+resolvedRenderMax
-        +" animation="+AnimationPolicy.status()+" idle144="+Idle144Policy.status()+" video="+VideoIdlePolicy.status()+","+Hook.videoCandidateStatus()+" lockCamera="+lockCameraActive+",cameraLookup="+cameraLookupStatus+",keyguard="+keyguardStatus+" refreshCap="+BatteryDisplayPolicy.status()+" reserve="+NativeReservePolicy.status()+" lowIdle="+Hook.lowBrightnessStatus()+" reason="+reason+" fault="+fault;}
+        +" animation="+AnimationPolicy.status()+" idle144="+Idle144Policy.status()+" video="+VideoIdlePolicy.status()+","+Hook.videoCandidateStatus()+" lockCamera="+lockCameraActive+",cameraLookup="+cameraLookupStatus+",keyguard="+keyguardStatus+" refreshCap="+BatteryDisplayPolicy.status()+" nativeAppRate="+VendorAppRatePolicy.status()+" reserve="+NativeReservePolicy.status()+" lowIdle="+Hook.lowBrightnessStatus()+" reason="+reason+" fault="+fault;}
     private static int integer(Class<?>c,String name)throws Exception{Field f=c.getDeclaredField(name);f.setAccessible(true);return f.getInt(null);}
     private static Object field(Object o,String name){
         if(o==null)return null;for(Class<?>c=o.getClass();c!=null;c=c.getSuperclass())try{Field f=c.getDeclaredField(name);f.setAccessible(true);return f.get(o);}
